@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Write · Jeevan M R</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.ico">
+<style>
+/* Layout: one 64ch column, a nav-style toolbar on top, three views (write, preview, drafts) — mirrors jeevanmr.com */
+:root {
+  --paper: #fffcf5;
+  --ink: #272822;
+  --muted: #54534b;
+  --rule: #e6e1d5;
+  --underline: #b4ac9c;
+  --focus: #254a70;
+  --highlight: #f4ff00;
+  --danger: #8a2c1f;
+  --serif: Georgia, "Times New Roman", serif;
+  --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html { background: var(--paper); }
+body {
+  max-inline-size: 64ch;
+  margin: 0 auto;
+  padding-block: clamp(1rem, 4vw, 3rem);
+  padding-left: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right, 0px));
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.65 var(--serif);
+}
+
+/* ---------- toolbar, styled like the site nav ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25em 1em;
+  padding-block-end: .8rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: .875rem;
+}
+.tabs, .meta { display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
+.meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+button.link {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .16em;
+}
+button.link:hover { text-decoration-color: currentColor; }
+button.link:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.tabs button[aria-current="page"] {
+  background: linear-gradient(transparent 47%, var(--highlight) 47% 89%, transparent 89%);
+  text-decoration: none;
+}
+.dot { display: inline-block; width: .45em; height: .45em; border-radius: 50%; background: var(--underline); margin-inline-end: .35em; vertical-align: .1em; transition: background .3s; }
+.dot.dirty { background: var(--focus); }
+
+/* ---------- write ---------- */
+#title {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1.65rem 0 .6rem;
+  font: normal 2em/1.12 var(--serif);
+  letter-spacing: -.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#title::placeholder, #body::placeholder { color: var(--underline); opacity: 1; }
+#body {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 55vh;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: var(--focus);
+  color: var(--ink);
+}
+#body::selection, #title::selection { background: var(--highlight); }
+.hint { margin-block: 2rem 0; font-size: .875em; color: var(--muted); }
+kbd { font: .85em var(--mono); padding: 0 .3em; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+
+/* ---------- preview ---------- */
+.frame-label {
+  margin-block: 1.5rem .5rem;
+  font: .8125rem/1.4 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.frame {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  padding: clamp(1rem, 3vw, 2rem);
+  box-shadow: 0 1px 0 var(--rule), 0 12px 32px -20px rgba(39, 40, 34, .25);
+}
+.site nav { display: flex; flex-wrap: wrap; gap: .25em 1em; padding-block-end: .8rem; border-bottom: 1px solid var(--rule); font-size: .875rem; }
+.site nav a[aria-current="page"] { background: linear-gradient(transparent 47%, var(--highlight) 47% 89%, transparent 89%); text-decoration: none; }
+.site h1 { margin: 1.65rem 0 .6rem; font-size: 2em; font-weight: normal; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.site h2 { margin-block: 1em .25em; font-size: 1.15em; text-wrap: balance; }
+.site h3 { margin-block: 1em .25em; font-size: 1em; }
+.site p { margin-block: .6em 1em; }
+.site ul, .site ol { padding-inline-start: 2.5rem; }
+.site .source { display: block; margin-block: 0; color: var(--muted); font-size: .875em; }
+.site pre { overflow-x: auto; font: .875em/1.5 var(--mono); }
+.site code { font-family: var(--mono); font-size: .9em; }
+.site img { max-width: 100%; }
+.site mark.watch { background: var(--highlight); color: inherit; outline: 1px solid #c9d200; }
+a {
+  color: inherit;
+  text-decoration-color: var(--underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .16em;
+}
+a:hover { text-decoration-color: currentColor; }
+.site a.ext::after { content: "↗"; display: inline-block; margin-inline-start: .2em; font: .8em/1 var(--ui); vertical-align: .08em; }
+
+.actions { display: flex; flex-wrap: wrap; gap: .5em 1.25em; margin-block: 1.25rem 0; font-size: .875rem; align-items: baseline; }
+.watchrow { display: flex; flex-wrap: wrap; gap: .4em .75em; align-items: baseline; margin-block: 1.25rem 0; font-size: .875rem; color: var(--muted); }
+.watchrow label { white-space: nowrap; }
+#watch {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font: .875rem var(--serif);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: .2em 0;
+}
+#watchCount.hit { color: var(--ink); background: linear-gradient(transparent 47%, var(--highlight) 47% 89%, transparent 89%); }
+
+/* ---------- drafts ---------- */
+.drafts h1 { margin: 1.65rem 0 .6rem; font-size: 2em; font-weight: normal; line-height: 1.12; letter-spacing: -.035em; }
+.drafts ul { padding-inline-start: 2.5rem; }
+.drafts li + li { margin-block-start: .65em; }
+.drafts .source { display: block; color: var(--muted); font-size: .875em; font-variant-numeric: tabular-nums; }
+.drafts .row-actions { display: inline-flex; gap: .75em; margin-inline-start: .6em; font-size: .875em; color: var(--muted); }
+.drafts .confirm { color: var(--danger); }
+.drafts .current-tag { font: .75em var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-inline-start: .4em; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  font: .8125rem var(--ui);
+  padding: .5em .9em;
+  border-radius: 3px;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast, .dot { transition: none; } }
+</style>
+
+<header class="bar">
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button class="link" id="tab-write" data-view="write" aria-current="page">Write</button>
+    <button class="link" id="tab-preview" data-view="preview">Preview</button>
+    <button class="link" id="tab-drafts" data-view="drafts">Drafts</button>
+  </div>
+  <div class="meta" aria-live="polite">
+    <span><span class="dot" id="dot"></span><span id="status">Saved</span></span>
+    <span id="count">0 words</span>
+    <span id="read">1 min read</span>
+  </div>
+</header>
+
+<main>
+  <section id="view-write">
+    <input id="title" placeholder="Title" autocomplete="off" spellcheck="true" aria-label="Title">
+    <textarea id="body" placeholder="Start writing…" spellcheck="true" aria-label="Post body"></textarea>
+    <p class="hint">Markdown works: <code>## heading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>[link](url)</code>, <code>- list</code>, <code>&gt; quote</code>, <code>```</code> for code. <kbd>⌘E</kbd> toggles preview.</p>
+  </section>
+
+  <section id="view-preview" hidden>
+    <p class="frame-label" id="url">jeevanmr.com/writing/…/</p>
+    <div class="frame site" id="site"></div>
+    <div class="watchrow">
+      <label for="watch">Watch list</label>
+      <input id="watch" placeholder="words to flag before publishing, comma separated" autocomplete="off">
+      <span id="watchCount"></span>
+    </div>
+    <div class="actions">
+      <button class="link" id="copyHtml">Copy page HTML</button>
+      <button class="link" id="copyMd">Copy Markdown</button>
+      <span style="color:var(--muted)">Paste the page into <code>site/writing/<span id="slugHint">slug</span>/index.html</code></span>
+    </div>
+  </section>
+
+  <section id="view-drafts" class="drafts" hidden>
+    <h1>Drafts</h1>
+    <ul id="draftList"></ul>
+    <p><button class="link" id="newDraft">New draft</button></p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const KEY = 'writingdesk.v1';
+  const $ = id => document.getElementById(id);
+  const titleEl = $('title'), bodyEl = $('body');
+
+  const SAMPLE = {
+    title: 'An example draft',
+    body: `This is a sample so you can see how things look. Delete it, or start a new draft from **Drafts**.
+
+Write in plain Markdown. The preview shows the post the way it would sit on the site, with the same type, colours and link style.
+
+## A section heading
+
+Paragraphs are separated by a blank line. Links look like [this one](https://jeevanmr.com/), and inline \`code\` gets a monospace face.
+
+- Lists work
+- So do *italics* and **bold**
+
+> Quotes are indented.
+
+\`\`\`
+const masked = blocks.map(mask);
+\`\`\`
+`
+  };
+
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const now = () => Date.now();
+
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+  if (!state || !Array.isArray(state.drafts) || !state.drafts.length) {
+    const d = { id: uid(), title: SAMPLE.title, body: SAMPLE.body, created: now(), updated: now(), sample: true };
+    state = { drafts: [d], current: d.id, watch: '' };
+  }
+  const cur = () => state.drafts.find(d => d.id === state.current) || state.drafts[0];
+
+  let saveTimer;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); setStatus('Saved', false); }
+    catch (e) { setStatus('Not saved: browser storage is off', true); }
+  }
+  function queueSave() {
+    setStatus('Editing', true);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 500);
+  }
+  function setStatus(t, dirty) { $('status').textContent = t; $('dot').classList.toggle('dirty', dirty); }
+
+  const words = s => (s.match(/[A-Za-z0-9\u00C0-\uFFFF'’-]+/g) || []).length;
+  function updateCounts() {
+    const d = cur();
+    const n = words(d.body);
+    $('count').textContent = n.toLocaleString() + (n === 1 ? ' word' : ' words');
+    $('read').textContent = Math.max(1, Math.round(n / 230)) + ' min read';
+  }
+
+  // Measuring needs height:auto, which briefly shrinks the page and clamps the scroll.
+  // Hold the page height steady while measuring, then restore the scroll position.
+  const writeView = document.getElementById('view-write');
+  function autosize() {
+    const y = window.scrollY;
+    writeView.style.minHeight = writeView.offsetHeight + 'px';
+    bodyEl.style.height = 'auto';
+    bodyEl.style.height = bodyEl.scrollHeight + 'px';
+    writeView.style.minHeight = '';
+    window.scrollTo(0, y);
+  }
+
+  function loadIntoEditor() {
+    const d = cur();
+    titleEl.value = d.title;
+    bodyEl.value = d.body;
+    updateCounts();
+    requestAnimationFrame(autosize);
+  }
+
+  titleEl.addEventListener('input', () => { const d = cur(); d.title = titleEl.value; d.updated = now(); queueSave(); });
+  bodyEl.addEventListener('input', () => { const d = cur(); d.body = bodyEl.value; d.updated = now(); updateCounts(); autosize(); queueSave(); });
+  titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bodyEl.focus(); bodyEl.setSelectionRange(0, 0); } });
+  window.addEventListener('resize', autosize);
+
+  /* ---------- markdown ---------- */
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function inline(src) {
+    const codes = [];
+    let s = src.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    s = esc(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => `<img src="${url}" alt="${alt}">`);
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => {
+      const ext = /^https?:\/\//.test(url) && !/^https?:\/\/(www\.)?jeevanmr\.com/.test(url);
+      return ext ? `<a href="${url}" target="_blank" rel="noopener" aria-describedby="new-tab">${text}</a>` : `<a href="${url}">${text}</a>`;
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g, '$1<em>$2</em>');
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+    return s;
+  }
+  function md(src) {
+    const lines = src.replace(/\r/g, '').split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^\s*$/.test(line)) { i++; continue; }
+      if (/^```/.test(line)) {
+        const buf = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+        i++;
+        out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+        continue;
+      }
+      let m;
+      if ((m = line.match(/^(#{1,3})\s+(.*)$/))) {
+        const lvl = Math.min(3, m[1].length + 1); // # in a post becomes h2; the title is the h1
+        out.push(`<h${lvl}>${inline(m[2])}</h${lvl}>`); i++; continue;
+      }
+      if (/^(-{3,}|\*{3,})\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+      if (/^>\s?/.test(line)) {
+        const buf = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+        out.push(`<blockquote>${md(buf.join('\n'))}</blockquote>`); continue;
+      }
+      if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)) {
+        const ordered = /^\s*\d+[.)]\s+/.test(line);
+        const re = ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/;
+        const items = [];
+        while (i < lines.length && re.test(lines[i])) items.push(lines[i++].replace(re, ''));
+        const tag = ordered ? 'ol' : 'ul';
+        out.push(`<${tag}>${items.map(t => `<li>${inline(t)}</li>`).join('')}</${tag}>`); continue;
+      }
+      const buf = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,3}\s|```|>|\s*[-*+]\s|\s*\d+[.)]\s)/.test(lines[i])) buf.push(lines[i++]);
+      out.push(`<p>${inline(buf.join('\n')).replace(/\n/g, ' ')}</p>`);
+    }
+    return out.join('\n');
+  }
+
+  const slugify = s => (s || 'untitled').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'untitled';
+  const fmtDate = t => new Date(t).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const shortDate = t => {
+    const d = new Date(t), today = new Date();
+    if (d.toDateString() === today.toDateString()) return 'today, ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
+  function postParts() {
+    const d = cur();
+    const title = d.title.trim() || 'Untitled';
+    const n = words(d.body);
+    const meta = `${fmtDate(d.created)} · ${Math.max(1, Math.round(n / 230))} min read`;
+    return { d, title, meta, html: md(d.body), slug: slugify(d.title) };
+  }
+
+  function applyWatch(container) {
+    const terms = state.watch.split(',').map(t => t.trim()).filter(Boolean);
+    let hits = 0;
+    if (terms.length) {
+      const re = new RegExp('(' + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        if (!re.test(node.nodeValue)) return;
+        re.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        node.nodeValue.split(re).forEach((part, idx) => {
+          if (idx % 2) { const mk = document.createElement('mark'); mk.className = 'watch'; mk.textContent = part; frag.appendChild(mk); hits++; }
+          else if (part) frag.appendChild(document.createTextNode(part));
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+    const wc = $('watchCount');
+    wc.textContent = terms.length ? (hits ? `${hits} flagged` : 'Nothing flagged') : '';
+    wc.classList.toggle('hit', hits > 0);
+  }
+
+  function renderPreview() {
+    const p = postParts();
+    $('url').textContent = `jeevanmr.com/writing/${p.slug}/`;
+    $('slugHint').textContent = p.slug;
+    $('site').innerHTML = `
+      <nav aria-label="Main navigation"><a href="#" tabindex="-1">Home</a><a href="#" tabindex="-1" aria-current="page">Writing</a><a href="#" tabindex="-1">Projects</a></nav>
+      <article><h1>${esc(p.title)}</h1><span class="source">${p.meta}</span>${p.html}</article>`;
+    $('site').querySelectorAll('a[target="_blank"]').forEach(a => a.classList.add('ext'));
+    $('site').querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    applyWatch($('site').querySelector('article'));
+  }
+
+  function pageHtml() {
+    const p = postParts();
+    const firstPara = (p.d.body.split(/\n\s*\n/).find(b => b.trim() && !/^(#|```|>|-|\*|\d+\.)/.test(b.trim())) || '').replace(/[*_`\[\]]|\(\S+\)/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
+    const indent = s => s.split('\n').map(l => '    ' + l).join('\n');
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(p.title)} · Jeevan M R</title>
+  <meta name="description" content="${esc(firstPara)}">
+  <link rel="canonical" href="https://jeevanmr.com/writing/${p.slug}/">
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../style.css?v=2">
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../../">Home</a>
+    <a href="../" aria-current="page">Writing</a>
+    <a href="../../projects/">Projects</a>
+  </nav>
+  <main>
+    <h1>${esc(p.title)}</h1>
+    <span class="source">${p.meta}</span>
+${indent(p.html)}
+  </main>
+  <span id="new-tab" hidden>Opens in a new tab</span>
+  <script>
+    // Tag absolute links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+      a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
+      a.dataset.goatcounterTitle = a.textContent.trim();
+    });
+  <\/script>
+  <script data-goatcounter="https://jeevanmr.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"><\/script>
+</body>
+</html>
+`;
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  async function copy(text, label) {
+    try { await navigator.clipboard.writeText(text); toast(label + ' copied'); }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      toast(ok ? label + ' copied' : 'Copy was blocked. Select the text and copy it yourself.');
+    }
+  }
+  $('copyHtml').addEventListener('click', () => copy(pageHtml(), 'Page HTML'));
+  $('copyMd').addEventListener('click', () => { const d = cur(); copy(`# ${d.title}\n\n${d.body}`, 'Markdown'); });
+
+  $('watch').value = state.watch || '';
+  $('watch').addEventListener('input', e => { state.watch = e.target.value; renderPreview(); queueSave(); });
+
+  /* ---------- drafts ---------- */
+  function renderDrafts() {
+    const list = $('draftList');
+    list.innerHTML = '';
+    [...state.drafts].sort((a, b) => b.updated - a.updated).forEach(d => {
+      const li = document.createElement('li');
+      const open = document.createElement('button');
+      open.className = 'link'; open.textContent = d.title.trim() || 'Untitled';
+      open.addEventListener('click', () => { state.current = d.id; save(); loadIntoEditor(); show('write'); bodyEl.focus(); });
+      li.appendChild(open);
+      if (d.id === state.current) { const tag = document.createElement('span'); tag.className = 'current-tag'; tag.textContent = 'open'; li.appendChild(tag); }
+      if (d.sample) { const tag = document.createElement('span'); tag.className = 'current-tag'; tag.textContent = 'example'; li.appendChild(tag); }
+      const acts = document.createElement('span'); acts.className = 'row-actions';
+      const del = document.createElement('button'); del.className = 'link'; del.textContent = 'Delete';
+      del.addEventListener('click', () => {
+        if (del.dataset.armed) {
+          state.drafts = state.drafts.filter(x => x.id !== d.id);
+          if (!state.drafts.length) { const nd = blank(); state.drafts.push(nd); state.current = nd.id; }
+          if (state.current === d.id) state.current = state.drafts[0].id;
+          save(); loadIntoEditor(); renderDrafts(); toast('Draft deleted');
+        } else {
+          del.dataset.armed = '1'; del.textContent = 'Delete for good?'; del.classList.add('confirm');
+          setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; del.classList.remove('confirm'); } }, 3500);
+        }
+      });
+      acts.appendChild(del); li.appendChild(acts);
+      const src = document.createElement('span'); src.className = 'source';
+      const n = words(d.body);
+      src.textContent = `${n.toLocaleString()} ${n === 1 ? 'word' : 'words'} · edited ${shortDate(d.updated)}`;
+      li.appendChild(src);
+      list.appendChild(li);
+    });
+  }
+  const blank = () => ({ id: uid(), title: '', body: '', created: now(), updated: now() });
+  $('newDraft').addEventListener('click', () => {
+    const d = blank(); state.drafts.push(d); state.current = d.id; save(); loadIntoEditor(); show('write'); titleEl.focus();
+  });
+
+  /* ---------- views ---------- */
+  let view = 'write';
+  function show(v) {
+    view = v;
+    ['write', 'preview', 'drafts'].forEach(k => {
+      $('view-' + k).hidden = k !== v;
+      const tab = $('tab-' + k);
+      if (k === v) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    });
+    if (v === 'preview') renderPreview();
+    if (v === 'drafts') renderDrafts();
+    if (v === 'write') requestAnimationFrame(autosize);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  document.addEventListener('keydown', e => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); show(view === 'preview' ? 'write' : 'preview'); }
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); clearTimeout(saveTimer); save(); toast('Saved'); }
+  });
+
+  loadIntoEditor();
+})();
+</script>
