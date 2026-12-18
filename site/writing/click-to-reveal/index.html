@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Click to Reveal: A Pattern for PII in Slack Agents · Jeevan M R</title>
+  <meta name="description" content="A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.">
+  <link rel="canonical" href="https://jeevanmr.com/writing/click-to-reveal/">
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../style.css?v=2">
+  <style>
+    /* Interactive reveal demo (all rules scoped to .ctr-demo) */
+    .ctr-demo {
+      --ctr-paper: #fffcf5;
+      --ctr-card: #ffffff;
+      --ctr-ink: #272822;
+      --ctr-muted: #6b6a61;
+      --ctr-rule: #e6e1d5;
+      --ctr-focus: #254a70;
+      --ctr-mask: #ece7da;
+      --ctr-highlight: #f4ff00;
+      --ctr-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --ctr-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      margin: 1.75rem 0;
+      font: 400 .9375rem/1.45 var(--ctr-ui);
+      color: var(--ctr-ink);
+    }
+    .ctr-demo *, .ctr-demo *::before, .ctr-demo *::after { box-sizing: border-box; }
+
+    .ctr-viewer {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem;
+      margin-block-end: .6rem; font-size: .8125rem; color: var(--ctr-muted);
+    }
+    .ctr-viewer button {
+      font: inherit; color: var(--ctr-ink); background: transparent;
+      border: 1px solid var(--ctr-rule); border-radius: 999px;
+      padding: .15rem .65rem; cursor: pointer;
+    }
+    .ctr-viewer button[aria-pressed="true"] { background: var(--ctr-ink); color: var(--ctr-paper); border-color: var(--ctr-ink); }
+
+    .ctr-thread {
+      background: var(--ctr-card);
+      border: 1px solid var(--ctr-rule);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .ctr-head {
+      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      padding: .55rem .9rem; border-bottom: 1px solid var(--ctr-rule);
+      font-size: .8125rem; color: var(--ctr-muted);
+    }
+    .ctr-head strong { color: var(--ctr-ink); font-weight: 600; }
+
+    .ctr-msg { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: .65rem; padding: .7rem .9rem; }
+    .ctr-msg + .ctr-msg { padding-top: .2rem; }
+    .ctr-avatar {
+      width: 2.25rem; height: 2.25rem; border-radius: 6px;
+      display: grid; place-items: center;
+      font: 600 .8125rem/1 var(--ctr-ui); color: #fff;
+    }
+    .ctr-av-priya { background: #7a5c3e; }
+    .ctr-av-sam { background: #3e6a7a; }
+    .ctr-av-bot { background: var(--ctr-ink); }
+    .ctr-av-bot svg { width: 1.4rem; height: 1.4rem; }
+    .ctr-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; }
+    .ctr-name { font-weight: 700; }
+    .ctr-tag {
+      font-size: .625rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: .05rem .3rem; border-radius: 3px; background: var(--ctr-mask); color: var(--ctr-muted);
+    }
+    .ctr-time { font-size: .75rem; color: var(--ctr-muted); font-variant-numeric: tabular-nums; }
+    .ctr-text { margin: .1rem 0 0; overflow-wrap: anywhere; }
+    .ctr-at { color: var(--ctr-focus); background: #e8eef5; border-radius: 3px; padding: 0 .15rem; }
+
+    .ctr-link { margin-top: .35rem; padding: .4rem .6rem; border: 1px solid var(--ctr-rule); border-radius: 6px; display: grid; gap: .1rem; font-size: .8125rem; }
+    .ctr-link-chan { font-size: .75rem; color: var(--ctr-focus); font-weight: 600; }
+    .ctr-details {
+      margin: .5rem 0 0; padding: .6rem .75rem;
+      border: 1px solid var(--ctr-rule); border-radius: 6px;
+      display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem 1rem;
+    }
+    .ctr-details dt { color: var(--ctr-muted); font-size: .8125rem; }
+    .ctr-details dd { margin: 0; font-family: var(--ctr-mono); font-size: .8125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .ctr-val { display: inline-block; border-radius: 3px; padding: 0 .2rem; transition: background-color .25s; }
+    .ctr-masked .ctr-val { background: var(--ctr-mask); letter-spacing: .08em; }
+    .ctr-flash .ctr-val { background: var(--ctr-highlight); }
+
+    .ctr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .55rem; }
+    .ctr-btn {
+      font: 600 .8125rem/1 var(--ctr-ui);
+      padding: .5rem .8rem; border-radius: 5px; cursor: pointer;
+      border: 1px solid var(--ctr-rule); background: var(--ctr-card); color: var(--ctr-ink);
+      display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .ctr-btn:hover { border-color: var(--ctr-muted); }
+    .ctr-demo button:focus-visible { outline: 2px solid var(--ctr-focus); outline-offset: 2px; }
+    .ctr-btn svg { width: 1em; height: 1em; }
+    .ctr-note { font-size: .75rem; color: var(--ctr-muted); }
+
+    .ctr-ephemeral { background: var(--ctr-paper); border-top: 1px dashed var(--ctr-rule); padding-top: .7rem !important; }
+    .ctr-only { display: flex; align-items: center; gap: .35rem; font-size: .75rem; color: var(--ctr-muted); margin-bottom: .15rem; }
+    .ctr-only svg { width: .95em; height: .95em; }
+    .ctr-log {
+      border-top: 1px solid var(--ctr-rule); background: var(--ctr-paper);
+      padding: .55rem .9rem .65rem; font: .75rem/1.5 var(--ctr-mono); color: var(--ctr-muted);
+    }
+    .ctr-log-title { font: 600 .625rem/1 var(--ctr-ui); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .35rem; }
+    .ctr-log ol { list-style: none; margin: 0; padding: 0; max-height: 4.5em; overflow-y: auto; }
+    .ctr-log li { overflow-wrap: anywhere; }
+    .ctr-log .ctr-empty { font-family: var(--ctr-ui); font-style: italic; }
+
+    .ctr-demo figcaption { margin-top: .6rem; font: italic .875rem/1.5 Georgia, serif; color: #54534b; }
+    @media (prefers-reduced-motion: reduce) { .ctr-val { transition: none; } }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../../">Home</a>
+    <a href="../" aria-current="page">Writing</a>
+    <a href="../../projects/">Projects</a>
+  </nav>
+  <main>
+    <h1>Click to Reveal: A Pattern for PII in Slack Agents</h1>
+    <span class="source">December 18, 2026</span>
+    <p>I have a personal hypothesis that most people prefer using AI agents on a platform they are already on instead of being sent to a new URL or a new app. That's what I loved about <a href="https://instinct.com/" target="_blank" rel="noopener" aria-describedby="new-tab">Instinct</a>. The comfort and familiarity of being able to message it on WhatsApp or iMessage is what made me try it in the first place.</p>
+    <p>When it comes to work, Slack is the de facto app. If you have a company agent that helps teams with fetching relevant information, drafting emails, interacting with customer support tickets, etc., Slack is where it belongs.</p>
+    <p>Let's say you have a Slack bot for your agent. You start a new thread with a request by tagging the agent, then it responds by asking you a clarifying question, then you tag your teammate for help, then they paste another relevant thread that already has the answer and now the agent has enough information to complete the task. A real human-AI collaboration.</p>
+    <p>But there's a problem! What if your request requires the agent to respond with customer information, like phone number, home address or bank account number? Everyone in the channel can read the entire conversation. What made Slack an attractive choice is now a security issue.</p>
+    <p>Well, there's a clean solution that preserves the collaboration aspect of Slack while also respecting the privacy of the data.</p>
+    <p>Here's a quick demo first:</p>
+<figure class="ctr-demo" aria-label="Interactive demo: a chat thread with masked customer details">
+
+  <div class="ctr-viewer" role="group" aria-label="Choose who is clicking">
+    <span>Click as:</span>
+    <button type="button" data-viewer="pam" aria-pressed="true">Pam</button>
+    <button type="button" data-viewer="jim" aria-pressed="false">Jim</button>
+  </div>
+
+  <div class="ctr-thread">
+    <div class="ctr-head"><span><strong>Thread</strong> in #customer-support</span><span>3 members</span></div>
+
+    <div class="ctr-msg">
+      <div class="ctr-avatar ctr-av-priya" aria-hidden="true">PB</div>
+      <div>
+        <div class="ctr-meta"><span class="ctr-name">Pam Beesly</span><span class="ctr-time">10:41 AM</span></div>
+        <p class="ctr-text"><span class="ctr-at">@JARVIS</span> Michael Scott says his refund never arrived. Where did we send it?</p>
+      </div>
+    </div>
+
+    <div class="ctr-msg">
+      <div class="ctr-avatar ctr-av-bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg></div>
+      <div>
+        <div class="ctr-meta"><span class="ctr-name">JARVIS</span><span class="ctr-tag">Agent</span><span class="ctr-time">10:41 AM</span></div>
+        <p class="ctr-text">Michael Scott has two refunds this year, one in January and one in March. Which one is he asking about?</p>
+      </div>
+    </div>
+
+    <div class="ctr-msg">
+      <div class="ctr-avatar ctr-av-priya" aria-hidden="true">PB</div>
+      <div>
+        <div class="ctr-meta"><span class="ctr-name">Pam Beesly</span><span class="ctr-time">10:42 AM</span></div>
+        <p class="ctr-text"><span class="ctr-at">@Jim Halpert</span> you handled his last ticket. Do you know which one?</p>
+      </div>
+    </div>
+
+    <div class="ctr-msg">
+      <div class="ctr-avatar ctr-av-sam" aria-hidden="true">JH</div>
+      <div>
+        <div class="ctr-meta"><span class="ctr-name">Jim Halpert</span><span class="ctr-time">10:43 AM</span></div>
+        <p class="ctr-text">The March one. He reported it here:</p>
+        <div class="ctr-link"><span class="ctr-link-chan">#customer-support</span><span>Refund for Michael Scott not received (Mar 3)</span></div>
+      </div>
+    </div>
+
+    <div class="ctr-msg">
+      <div class="ctr-avatar ctr-av-bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg></div>
+      <div>
+        <div class="ctr-meta"><span class="ctr-name">JARVIS</span><span class="ctr-tag">Agent</span><span class="ctr-time">10:44 AM</span></div>
+        <p class="ctr-text">Thanks, Jim. The March 3 refund went to this account:</p>
+        <dl class="ctr-details ctr-masked">
+          <dt>Bank</dt><dd><span class="ctr-val">Scranton ••••</span></dd>
+          <dt>Account</dt><dd><span class="ctr-val">•••• •••• 4821</span></dd>
+          <dt>Routing</dt><dd><span class="ctr-val">••••• 0089</span></dd>
+          <dt>Phone</dt><dd><span class="ctr-val">(•••) •••-••12</span></dd>
+        </dl>
+        <div class="ctr-actions">
+          <button type="button" class="ctr-btn" id="ctr-reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Reveal</span>
+          </button>
+          <span class="ctr-note">Masked for everyone. Only the person who asked can reveal it.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="ctr-eph" aria-live="polite"></div>
+
+    <div class="ctr-log" aria-live="polite">
+      <div class="ctr-log-title">Audit log</div>
+      <ol id="ctr-log"><li class="ctr-empty">No clicks yet.</li></ol>
+    </div>
+  </div>
+
+  <figcaption>A demo with made-up data. Click Reveal as Pam, then switch to Jim and try the same.</figcaption>
+
+  <script>
+    (function () {
+      var root = document.currentScript.closest('.ctr-demo');
+      var people = { pam: 'Pam Beesly', jim: 'Jim Halpert' };
+      var requester = 'pam';
+      var viewer = 'pam', minute = 45;
+      var eph = { pam: null, jim: null }; // each person's private ("only visible to you") message
+      var REVEALED = [
+        ['Bank', 'Scranton Savings Bank'],
+        ['Account', '0045 2190 4821'],
+        ['Routing', '21100 0089'],
+        ['Phone', '(570) 555-0112']
+      ];
+      var ephBox = root.querySelector('#ctr-eph');
+      var log = root.querySelector('#ctr-log');
+      var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+      var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      function stamp() { return '10:' + String(minute++ % 60).padStart(2, '0') + ' AM'; }
+      function addLog(text) {
+        var empty = log.querySelector('.ctr-empty');
+        if (empty) empty.remove();
+        var li = document.createElement('li');
+        li.textContent = text;
+        log.appendChild(li);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function render(flash) {
+        var e = eph[viewer];
+        if (!e) { ephBox.innerHTML = ''; return; }
+        var body;
+        if (e.kind === 'revealed') {
+          body = '<p class="ctr-text">Details for Michael Scott:</p>' +
+            '<dl class="ctr-details' + (flash ? ' ctr-flash' : '') + '">' +
+            REVEALED.map(function (r) { return '<dt>' + r[0] + '</dt><dd><span class="ctr-val">' + r[1] + '</span></dd>'; }).join('') +
+            '</dl><div class="ctr-actions"><button type="button" class="ctr-btn" data-close>' + EYE_OFF + '<span>Hide</span></button></div>';
+        } else {
+          body = '<p class="ctr-text">Only ' + people[requester] + ' can reveal these details.</p>' +
+            '<div class="ctr-actions"><button type="button" class="ctr-btn" data-close><span>Dismiss</span></button></div>';
+        }
+        ephBox.innerHTML =
+          '<div class="ctr-msg ctr-ephemeral">' +
+            '<div class="ctr-avatar ctr-av-bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg></div>' +
+            '<div><div class="ctr-only">' + EYE + 'Only visible to you</div>' +
+            '<div class="ctr-meta"><span class="ctr-name">JARVIS</span><span class="ctr-tag">Agent</span><span class="ctr-time">' + e.time + '</span></div>' +
+            body + '</div></div>';
+        if (flash) setTimeout(function () { var d = ephBox.querySelector('.ctr-flash'); if (d) d.classList.remove('ctr-flash'); }, 700);
+        ephBox.querySelector('[data-close]').addEventListener('click', function () {
+          if (eph[viewer] && eph[viewer].kind === 'revealed') addLog(stamp() + '  ' + people[viewer] + ' hid the details');
+          eph[viewer] = null;
+          render();
+        });
+      }
+
+      root.querySelectorAll('[data-viewer]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          viewer = b.dataset.viewer;
+          root.querySelectorAll('[data-viewer]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          render();
+        });
+      });
+
+      root.querySelector('#ctr-reveal').addEventListener('click', function () {
+        var time = stamp();
+        if (viewer === requester) {
+          eph[viewer] = { kind: 'revealed', time: time };
+          addLog(time + '  ' + people[viewer] + ' revealed customer details');
+        } else {
+          eph[viewer] = { kind: 'denied', time: time };
+          addLog(time + '  ' + people[viewer] + ' tried to reveal: denied');
+        }
+        render(viewer === requester);
+      });
+    })();
+  </script>
+</figure>
+    <h2>How does it work?</h2>
+    <ol>
+      <li><strong>Agent replies with PII</strong>: whenever there is Personally Identifiable Information (PII) in a message, the agent replies with masked data and adds a <a href="https://docs.slack.dev/reference/block-kit/block-elements/button-element" target="_blank" rel="noopener" aria-describedby="new-tab"><i>Reveal</i> button</a> below it.</li>
+      <li><strong>Server holds the unmasked version</strong>: the server holds the real values under an ID and the public message doesn't contain them.</li>
+      <li><strong>Someone clicks Reveal</strong>: Slack tells your app who clicked and which ID.</li>
+      <li><strong>Permission check</strong>: your auth logic decides whether this person can see it, for example only the person who asked, a role, or a team.</li>
+      <li><strong>Allowed</strong>: they get an <a href="https://docs.slack.dev/reference/methods/chat.postEphemeral" target="_blank" rel="noopener" aria-describedby="new-tab">ephemeral message</a> with the real values that only they can see, with a Hide button.</li>
+      <li><strong>Not allowed</strong>: they get an ephemeral message explaining why.</li>
+      <li><strong>Hide</strong>: deletes their private copy. It also disappears on reload.</li>
+      <li><strong>Audit log</strong>: who, what, when, and whether it was allowed.</li>
+    </ol>
+    <h2>Caveats</h2>
+    <ul>
+      <li><strong>Reliable masking</strong>: since the PII is part of unstructured data, it's not always reliable to mask it accurately. If masking misses something, the PII goes to everyone in the thread.</li>
+      <li><strong>LLM provider sees the PII</strong>: I'm assuming you have a ZDR (Zero Data Retention) policy with the model provider.</li>
+      <li><strong>Slack gets the revealed copy</strong>: there's no way around this. Your agreement with Slack should cover this.</li>
+    </ul>
+    <p>I'll cover solutions for the first two in a future post.</p>
+    <h2>Improvements</h2>
+    <ul>
+      <li>Fetch actual data on button click every time to avoid storing the real values on the server.</li>
+      <li>Ask for a reason using a dropdown before revealing for better accountability and auditing.</li>
+    </ul>
+    <p>If you have any thoughts or ideas around this, feel free to share them with me. <a href="https://x.com/jee1mr" target="_blank" rel="noopener" aria-describedby="new-tab">DM me on X</a>.</p>
+  </main>
+  <span id="new-tab" hidden>Opens in a new tab</span>
+  <script>
+    // Tag absolute links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+      a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
+      a.dataset.goatcounterTitle = a.textContent.trim();
+    });
+  </script>
+  <script data-goatcounter="https://jeevanmr.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
