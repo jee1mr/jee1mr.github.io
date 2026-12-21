@@ -1,3 +1,10 @@
+/* Georgia has old-style digits. Use a local lining face for 0–9. */
+@font-face {
+  font-family: "Lining digits";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Noto Serif"), local("Roboto");
+  unicode-range: U+0030-0039;
+}
+
 body {
   max-inline-size: 64ch;
   margin: 0 auto;
@@ -5,6 +12,12 @@ body {
   background: #fffcf5;
   color: #272822;
   font: 1.0625rem/1.65 Georgia, serif;
+}
+
+/* Keep the 64ch column measured in Georgia, even when the digits are narrower. */
+nav, main {
+  font-family: "Lining digits", Georgia, serif;
+  font-variant-numeric: lining-nums;
 }
 
 nav {

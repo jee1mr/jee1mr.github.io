@@ -7,6 +7,13 @@
 <link rel="icon" href="../favicon.ico">
 <style>
 /* Layout: one 64ch column, a nav-style toolbar on top, three views (write, preview, drafts) — mirrors jeevanmr.com */
+/* Georgia has old-style digits. Use a local lining face for 0–9. */
+@font-face {
+  font-family: "Lining digits";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Noto Serif"), local("Roboto");
+  unicode-range: U+0030-0039;
+}
+
 :root {
   --paper: #fffcf5;
   --ink: #272822;
@@ -16,7 +23,7 @@
   --focus: #254a70;
   --highlight: #f4ff00;
   --danger: #8a2c1f;
-  --serif: Georgia, "Times New Roman", serif;
+  --serif: "Lining digits", Georgia, "Times New Roman", serif;
   --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
@@ -30,7 +37,11 @@ body {
   padding-right: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right, 0px));
   background: var(--paper);
   color: var(--ink);
-  font: 1.0625rem/1.65 var(--serif);
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif;
+}
+header, main {
+  font-family: var(--serif);
+  font-variant-numeric: lining-nums;
 }
 
 /* ---------- toolbar, styled like the site nav ---------- */
@@ -45,7 +56,10 @@ body {
   font-size: .875rem;
 }
 .tabs, .meta { display: flex; flex-wrap: wrap; gap: .25em 1em; align-items: baseline; }
-.meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta { color: var(--muted); }
+.meta, .source {
+  font-variant-numeric: lining-nums tabular-nums;
+}
 button.link {
   all: unset;
   cursor: pointer;
@@ -151,7 +165,7 @@ a:hover { text-decoration-color: currentColor; }
 .drafts h1 { margin: 1.65rem 0 .6rem; font-size: 2em; font-weight: normal; line-height: 1.12; letter-spacing: -.035em; }
 .drafts ul { padding-inline-start: 2.5rem; }
 .drafts li + li { margin-block-start: .65em; }
-.drafts .source { display: block; color: var(--muted); font-size: .875em; font-variant-numeric: tabular-nums; }
+.drafts .source { display: block; color: var(--muted); font-size: .875em; }
 .drafts .row-actions { display: inline-flex; gap: .75em; margin-inline-start: .6em; font-size: .875em; color: var(--muted); }
 .drafts .confirm { color: var(--danger); }
 .drafts .current-tag { font: .75em var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-inline-start: .4em; }
@@ -423,7 +437,7 @@ const masked = blocks.map(mask);
   <meta name="description" content="${esc(firstPara)}">
   <link rel="canonical" href="https://jeevanmr.com/writing/${p.slug}/">
   <link rel="icon" href="../../favicon.ico">
-  <link rel="stylesheet" href="../../style.css?v=3">
+  <link rel="stylesheet" href="../../style.css?v=5">
 </head>
 <body>
   <nav aria-label="Main navigation">

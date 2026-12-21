@@ -5,7 +5,7 @@
   <link href="https://jeevanmr.com/feed.xml" rel="self"/>
   <link href="https://jeevanmr.com/"/>
   <id>https://jeevanmr.com/</id>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-21T00:00:00Z</updated>
   <author>
     <name>Jeevan M R</name>
     <uri>https://jeevanmr.com/</uri>
@@ -17,5 +17,13 @@
     <published>2026-12-18T00:00:00Z</published>
     <updated>2026-12-18T00:00:00Z</updated>
     <summary>A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.</summary>
+  </entry>
+  <entry>
+    <title>How to Build a Captive Portal on Linux</title>
+    <link href="https://jeevanmr.com/writing/captive-portal/"/>
+    <id>https://jeevanmr.com/writing/captive-portal/</id>
+    <published>2017-07-05T07:57:17Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>From the archive, a 2017 walkthrough of a public Wi-Fi sign-in page on Linux with the original Android screenshot and network diagram.</summary>
   </entry>
 </feed>

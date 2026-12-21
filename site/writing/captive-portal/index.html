@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Build a Captive Portal on Linux · Jeevan M R</title>
+  <meta name="description" content="How I built a public Wi-Fi sign-in page on Linux in 2017, with an Android screenshot and a diagram of how the firewall, DHCP and DNS fit together.">
+  <link rel="canonical" href="https://jeevanmr.com/writing/captive-portal/">
+  <link rel="author" href="https://jeevanmr.com/">
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta name="author" content="Jeevan M R">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="How to Build a Captive Portal on Linux">
+  <meta property="og:description" content="How I built a public Wi-Fi sign-in page on Linux back in 2017.">
+  <meta property="og:url" content="https://jeevanmr.com/writing/captive-portal/">
+  <meta property="og:image" content="https://jeevanmr.com/writing/captive-portal/network-diagram.png">
+  <meta property="og:image:width" content="1527">
+  <meta property="og:image:height" content="752">
+  <meta property="og:image:alt" content="A diagram of the guest Wi-Fi network and captive portal.">
+  <meta property="article:published_time" content="2017-07-05">
+  <meta property="article:author" content="https://jeevanmr.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How to Build a Captive Portal on Linux",
+    "description": "A 2017 walkthrough of a Linux captive portal for guest Wi-Fi.",
+    "datePublished": "2017-07-05",
+    "dateModified": "2026-12-21",
+    "url": "https://jeevanmr.com/writing/captive-portal/",
+    "image": "https://jeevanmr.com/writing/captive-portal/network-diagram.png",
+    "isBasedOn": "https://github.com/jee1mr/captive-portal",
+    "author": { "@type": "Person", "@id": "https://jeevanmr.com/#person", "name": "Jeevan M R", "url": "https://jeevanmr.com/" }
+  }
+  </script>
+  <link rel="stylesheet" href="../../style.css?v=5">
+  <style>
+    .byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25em 1em; }
+    .byline a { white-space: nowrap; }
+    .archive { font-size: .9em; color: #54534b; }
+    img { display: block; max-width: 100%; height: auto; margin-block: 1.25em; }
+    .notification { width: 20rem; }
+    code { font-size: .88em; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../../">Home</a>
+    <a href="../" aria-current="page">Writing</a>
+    <a href="../../projects/">Projects</a>
+  </nav>
+  <main>
+    <article>
+      <h1>How to Build a Captive Portal on Linux</h1>
+      <div class="byline source">
+        <time datetime="2017-07-05">July 5, 2017</time>
+        <a href="https://github.com/jee1mr/captive-portal" target="_blank" rel="noopener" aria-describedby="new-tab"><span aria-hidden="true">★</span> <span id="stars">95</span> stars on GitHub</a>
+      </div>
+      <p class="archive"><i>From the archive. I first published this tutorial on GitHub in 2017. The software and connectivity checks described here may have changed since then.</i></p>
+
+      <h2>What’s a captive portal?</h2>
+      <p>It’s that page that pops up and asks you to sign in when you connect to the Wi-Fi at an airport, a cafe or a railway station.</p>
+      <img class="notification" src="android-captive-portal.png" width="1430" height="696" alt="Android notification asking the user to sign in to the FBC - Guest Wi-Fi network.">
+
+      <h2>So, how do you build one?</h2>
+      <p>When I read the <a href="https://en.wikipedia.org/wiki/Captive_portal" target="_blank" rel="noopener" aria-describedby="new-tab">Wikipedia article on captive portals</a>, I came across three approaches.</p>
+      <ol>
+        <li>HTTP redirect</li>
+        <li>ICMP redirect</li>
+        <li>DNS redirect</li>
+      </ol>
+      <p>I tried the first and the third. I found DNS more reliable, though what I ended up with was probably a mix of HTTP and DNS redirects. Here’s how the pieces fit together on Linux.</p>
+      <a href="network-diagram.png"><img src="network-diagram.png" width="1527" height="752" alt="Open the full network diagram. Guest devices connect through a wireless access point to a Linux system running the firewall, DHCP, DNS and the captive portal, with the internet on the other side."></a>
+
+      <h2>1. Firewall (iptables)</h2>
+      <p>This is where all the magic happens. I wanted the firewall rules to do four things.</p>
+      <ul>
+        <li>Let everyone reach the DHCP server so they could get an IP address.</li>
+        <li>Mark packets from devices that had signed in, based on their MAC addresses.</li>
+        <li>Send DNS queries from devices that hadn’t signed in to the local DNS server. Once a device had signed in, its queries went to Google Public DNS.</li>
+        <li>Allow HTTP and HTTPS traffic through after sign-in. Before sign-in, the local HTTP server redirected visitors to the portal. I blocked HTTPS until sign-in because redirecting it would cause certificate errors.</li>
+      </ul>
+
+      <h2>2. DHCP (isc-dhcp-server)</h2>
+      <p>The DHCP server gave each device an IP address and the address of the local DNS server. You could also use the <code>on commit</code> hook to create a user record with the device’s MAC address and IP address.</p>
+
+      <h2>3. DNS (BIND)</h2>
+      <p>Before sign-in, I configured the local DNS server to answer only the queries that devices and browsers used to check for a captive portal. These were the two I’d verified.</p>
+      <ul>
+        <li><code>connectivitycheck.gstatic.com</code> (Chrome, Google and Android)</li>
+        <li><code>detectportal.firefox.com</code> (Firefox)</li>
+      </ul>
+      <p>I’d come across a few others that I hadn’t fully verified at the time.</p>
+      <ul>
+        <li><code>www.msftncsi.com</code> (Windows)</li>
+        <li><code>captive.apple.com</code> (Apple)</li>
+        <li><code>clients3.google.com</code>, <code>clients4.google.com</code> and <code>clients5.google.com</code> (Chrome)</li>
+      </ul>
+      <p><a href="https://github.com/jee1mr/captive-portal#readme" target="_blank" rel="noopener" aria-describedby="new-tab">Read the original on GitHub</a></p>
+    </article>
+  </main>
+  <span id="new-tab" hidden>Opens in a new tab</span>
+  <script>
+    // Keep the static count when GitHub is unavailable or rate-limited.
+    fetch('https://api.github.com/repos/jee1mr/captive-portal', {
+      credentials: 'omit', referrerPolicy: 'no-referrer'
+    })
+      .then(response => response.ok ? response.json() : null)
+      .then(repo => {
+        if (Number.isInteger(repo?.stargazers_count)) {
+          document.getElementById('stars').textContent = repo.stargazers_count.toLocaleString('en');
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

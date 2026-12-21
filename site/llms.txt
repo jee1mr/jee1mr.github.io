@@ -1,0 +1,26 @@
+# Jeevan M R
+
+> Jeevan M R (jee1mr) is a software engineer based in Bangalore (Bengaluru), India. At Justworks, he works on an AI agent that the Operations and Payroll teams use every day.
+
+## Profile
+
+- [Personal website](https://jeevanmr.com/): Bio, contact details, projects and writing.
+- [GitHub](https://github.com/jee1mr): Public code and project history.
+- [LinkedIn](https://www.linkedin.com/in/jee1mr/): Professional profile.
+
+## Selected writing
+
+- [Click to Reveal](https://jeevanmr.com/writing/click-to-reveal/): An interactive example of masking personal data in Slack and checking permissions before revealing it to a user.
+- [Beyond the Chatbot](https://technology.justworks.com/beyond-the-chatbot-experimenting-with-agents-to-solve-the-long-tail-of-eor-compliance-5598c8935bfb): Early experiments with AI agents for employer of record (EOR) compliance, published on the Justworks Technology Blog.
+- [How to Build a Captive Portal on Linux](https://jeevanmr.com/writing/captive-portal/): A July 2017 tutorial on how public Wi-Fi login pages work and how to build one on Linux or a Raspberry Pi.
+- [All writing](https://jeevanmr.com/writing/)
+
+## Software projects
+
+- [Diffy](https://jeevanmr.com/diffy/): A JavaScript and Node.js tool for reviewing Git changes and exporting inline feedback as Markdown for teammates or coding agents.
+- [Schema Viewer](https://jeevanmr.com/schema-viewer/): Explore database tables and foreign keys in an interactive diagram.
+- [Piccolo](https://jeevanmr.com/piccolo/): A macOS photo viewer built with Swift, AppKit and Image I/O.
+- [Fedal Tennis](https://jeevanmr.com/tennis/): A browser tennis game with frame-by-frame replay.
+- [midi.player](https://jeevanmr.com/midi-player/): Stream recorded piano performances from a browser to a digital piano over Bluetooth MIDI.
+- [Karnataka MLA assets](https://jeevanmr.com/karnataka-mla-assets/): A visualization of changes in declared family assets from election affidavits.
+- [All projects](https://jeevanmr.com/projects/)

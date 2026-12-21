@@ -6,6 +6,7 @@
   <title>Click to Reveal: A Pattern for PII in Slack Agents · Jeevan M R</title>
   <meta name="description" content="A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.">
   <link rel="canonical" href="https://jeevanmr.com/writing/click-to-reveal/">
+  <link rel="author" href="https://jeevanmr.com/">
   <link rel="icon" href="../../favicon.ico">
   <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
   <meta name="author" content="Jeevan M R">
@@ -31,10 +32,10 @@
     "datePublished": "2026-12-18",
     "url": "https://jeevanmr.com/writing/click-to-reveal/",
     "image": "https://jeevanmr.com/writing/click-to-reveal/og.jpg",
-    "author": { "@type": "Person", "name": "Jeevan M R", "url": "https://jeevanmr.com/" }
+    "author": { "@type": "Person", "@id": "https://jeevanmr.com/#person", "name": "Jeevan M R", "url": "https://jeevanmr.com/" }
   }
   </script>
-  <link rel="stylesheet" href="../../style.css?v=3">
+  <link rel="stylesheet" href="../../style.css?v=5">
   <style>
     /* Interactive reveal demo (all rules scoped to .ctr-demo) */
     .ctr-demo {
@@ -136,7 +137,7 @@
     .ctr-log li { overflow-wrap: anywhere; }
     .ctr-log .ctr-empty { font-family: var(--ctr-ui); font-style: italic; }
 
-    .ctr-demo figcaption { margin-top: .6rem; font: italic .875rem/1.5 Georgia, serif; color: #54534b; }
+    .ctr-demo figcaption { margin-top: .6rem; font: italic .875rem/1.5 "Lining digits", Georgia, serif; color: #54534b; }
     @media (prefers-reduced-motion: reduce) { .ctr-val { transition: none; } }
   </style>
 </head>
