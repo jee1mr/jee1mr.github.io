@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fedal Tennis · Jeevan M R</title>
+  <meta name="description" content="How I built the swings in Fedal Tennis, from Federer's one-handed backhand to Nadal's looping forehand. Play a point and watch it back frame by frame.">
+  <link rel="stylesheet" href="../site/style.css?v=3">
+  <style>
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1672 / 941;
+      border: 0;
+    }
+    @media (max-width: 30rem) {
+      iframe { aspect-ratio: 3 / 5; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../site/index.html">Home</a>
+    <a href="../site/writing/index.html">Writing</a>
+    <a href="../site/projects/index.html" aria-current="page">Projects</a>
+  </nav>
+  <main>
+    <h1>Fedal Tennis</h1>
+    <p>Could you tell who was playing if I hid the names on the scoreboard?</p>
+    <p>Federer’s one-handed backhand is a giveaway. With Nadal, watch where the racket ends up after a topspin forehand. It loops back over his left shoulder.</p>
+    <p>I built a browser game where you can play either side of that rivalry. <a href="#play">Try it below</a>.</p>
+
+    <h2>Getting the swing right</h2>
+    <p>The forehand I started with finished across the body. Mirroring it gave me a left-handed forehand, but the racket still ended up on the wrong side.</p>
+    <p>So I changed what happens just after the ball leaves the strings. About 30 milliseconds after contact, the game starts guiding the wrist up and back over the hitting shoulder. The elbow comes up too. If you hit a flat forehand instead, the racket still travels across the body.</p>
+    <p>There’s another small problem with using a recorded swing. The player in the recording has already taken a step towards the ball. If the game runs you into position and then plays that whole step, you overshoot. I let the game handle the run and keep the weight shift from the recording as you hit.</p>
+
+    <h2 id="play">Play a point</h2>
+    <p>Tap Serve or press Space. When the ball comes back, hold your finger on the court or hold Space, then release at the bounce. Try a flat forehand first. For the next one, tap Topspin or hold ↑ as you release Space.</p>
+    <iframe title="Play Fedal Tennis" src="https://jeevanmr.com/tennis/" loading="lazy" allowfullscreen></iframe>
+    <p>After the point, tap the replay icon or press R. Pause and drag the slider, or use the left and right arrow keys to step through the swing frame by frame. Where does the racket end up?</p>
+    <p><a href="https://jeevanmr.com/tennis/" target="_blank" rel="noopener">Open game</a> · <a href="https://github.com/jee1mr/tennis/blob/main/src/rig.js" target="_blank" rel="noopener">Swing code</a></p>
+  </main>
+</body>
+</html>
