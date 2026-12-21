@@ -35,6 +35,25 @@ ul {
   padding-inline-start: 2.5rem;
 }
 
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25em 1em;
+  list-style: none;
+  padding: 0;
+  margin-block-start: .5em;
+}
+
+@media (max-width: 30rem) {
+  ul { padding-inline-start: 1.25rem; }
+  ol { padding-inline-start: 1.5rem; }
+
+  .social-links {
+    font-size: .875rem;
+    column-gap: clamp(.5em, 6vw - .75rem, 1em);
+  }
+}
+
 .project-list > li + li:not(.list-more) {
   margin-block-start: .65em;
 }
