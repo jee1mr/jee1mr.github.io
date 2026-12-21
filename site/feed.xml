@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Jeevan M R</title>
+  <subtitle>Writing by Jeevan M R</subtitle>
+  <link href="https://jeevanmr.com/feed.xml" rel="self"/>
+  <link href="https://jeevanmr.com/"/>
+  <id>https://jeevanmr.com/</id>
+  <updated>2026-12-18T00:00:00Z</updated>
+  <author>
+    <name>Jeevan M R</name>
+    <uri>https://jeevanmr.com/</uri>
+  </author>
+  <entry>
+    <title>Click to Reveal: A Pattern for PII in Slack Agents</title>
+    <link href="https://jeevanmr.com/writing/click-to-reveal/"/>
+    <id>https://jeevanmr.com/writing/click-to-reveal/</id>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.</summary>
+  </entry>
+</feed>

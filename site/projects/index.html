@@ -4,9 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects · Jeevan M R</title>
-  <meta name="description" content="Software projects by Jeevan M R, including Fedal Tennis, an interactive database schema viewer and a browser-based Bluetooth MIDI player with 1,276 recorded piano performances.">
+  <meta name="description" content="Software projects by Jeevan M R: a Karnataka MLA assets race chart, Fedal Tennis, Diffy (a local diff viewer for reviewing code with coding agents), Piccolo, an interactive database schema viewer and a Bluetooth MIDI player.">
   <link rel="canonical" href="https://jeevanmr.com/projects/">
   <link rel="icon" href="../favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="Projects · Jeevan M R">
+  <meta property="og:description" content="Karnataka MLA assets, Fedal Tennis, Diffy, Piccolo, Schema Viewer and midi.player.">
+  <meta property="og:url" content="https://jeevanmr.com/projects/">
+  <meta property="og:image" content="https://jeevanmr.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeevan M R: writing and projects">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
   <link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
@@ -19,15 +31,15 @@
     <h1>Projects</h1>
     <ul class="project-list">
       <li>
-        <a href="https://jeevanmr.com/karnataka-mla-assets/">Karnataka MLA assets</a>
+        <a href="../karnataka-mla-assets/">Karnataka MLA assets</a>
         <p>Which Karnataka MLAs saw the biggest rise in declared family assets? Watch the top ten race from their first available election affidavit to their last, between 2008 and 2023.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/tennis/">Fedal Tennis</a>
+        <a href="../tennis/">Fedal Tennis</a>
         <p>Play a quick tie-break or a full match as Nadal or Federer. The footwork is automatic, so you can focus on where to aim and when to swing. Replay the last point frame by frame.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/diffy/">Diffy</a>
+        <a href="../diffy/">Diffy</a>
         <p>A GitHub-style diff viewer for reviewing local Git changes before opening a pull request. Leave inline comments on staged, unstaged, or branch changes and export the feedback as Markdown for a teammate or coding agent. Runs locally, with no GitHub account needed.</p>
       </li>
       <li>
@@ -35,18 +47,18 @@
         <p>A no-nonsense, low-footprint Preview replacement for the Mac. Drop in a folder, flip through with the arrow keys, or hit Space for a slideshow.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/schema-viewer/">Schema Viewer</a>
+        <a href="../schema-viewer/">Schema Viewer</a>
         <p>A browser-based tool for exploring database schemas from JSON files. View tables, columns, and relationships in an interactive diagram, with pan, zoom, and table selection to highlight related tables and columns.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/midi-player/">midi.player</a>
+        <a href="../midi-player/">midi.player</a>
         <p>A browser-based MIDI player that plays a digital piano over Bluetooth. It comes with 1,276 performances recorded as MIDI at the International Piano-e-Competition, with music by 60 composers including Bach, Beethoven, and Chopin.</p>
       </li>
     </ul>
   </main>
   <script>
-    // Tag absolute links so GoatCounter logs clicks on them as events
-    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+    // Tag outbound and project links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"], .project-list a').forEach(function (a) {
       a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
       a.dataset.goatcounterTitle = a.textContent.trim();
     });

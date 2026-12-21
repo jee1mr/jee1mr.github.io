@@ -7,6 +7,33 @@
   <meta name="description" content="A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.">
   <link rel="canonical" href="https://jeevanmr.com/writing/click-to-reveal/">
   <link rel="icon" href="../../favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta name="author" content="Jeevan M R">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="Click to Reveal: A Pattern for PII in Slack Agents">
+  <meta property="og:description" content="A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.">
+  <meta property="og:url" content="https://jeevanmr.com/writing/click-to-reveal/">
+  <meta property="og:image" content="https://jeevanmr.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeevan M R: writing and projects">
+  <meta property="article:published_time" content="2026-12-18">
+  <meta property="article:author" content="https://jeevanmr.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Click to Reveal: A Pattern for PII in Slack Agents",
+    "description": "A pattern for Slack AI agents: post customer data masked in the thread, and let only allowed people reveal it in a private message, with every click logged.",
+    "datePublished": "2026-12-18",
+    "url": "https://jeevanmr.com/writing/click-to-reveal/",
+    "image": "https://jeevanmr.com/og.png",
+    "author": { "@type": "Person", "name": "Jeevan M R", "url": "https://jeevanmr.com/" }
+  }
+  </script>
   <link rel="stylesheet" href="../../style.css?v=2">
   <style>
     /* Interactive reveal demo (all rules scoped to .ctr-demo) */
@@ -121,7 +148,7 @@
   </nav>
   <main>
     <h1>Click to Reveal: A Pattern for PII in Slack Agents</h1>
-    <span class="source">December 18, 2026</span>
+    <time class="source" datetime="2026-12-18">December 18, 2026</time>
     <p>I have a personal hypothesis that most people prefer using AI agents on a platform they are already on instead of being sent to a new URL or a new app. That's what I loved about <a href="https://instinct.com/" target="_blank" rel="noopener" aria-describedby="new-tab">Instinct</a>. The comfort and familiarity of being able to message it on WhatsApp or iMessage is what made me try it in the first place.</p>
     <p>When it comes to work, Slack is the de facto app. If you have a company agent that helps teams with fetching relevant information, drafting emails, interacting with customer support tickets, etc., Slack is where it belongs.</p>
     <p>Let's say you have a Slack bot for your agent. You start a new thread with a request by tagging the agent, then it responds by asking you a clarifying question, then you tag your teammate for help, then they paste another relevant thread that already has the answer and now the agent has enough information to complete the task. A real human-AI collaboration.</p>
@@ -307,8 +334,8 @@
   </main>
   <span id="new-tab" hidden>Opens in a new tab</span>
   <script>
-    // Tag absolute links so GoatCounter logs clicks on them as events
-    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+    // Tag outbound and project links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"], .project-list a').forEach(function (a) {
       a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
       a.dataset.goatcounterTitle = a.textContent.trim();
     });

@@ -7,6 +7,34 @@
   <meta name="description" content="Jeevan M R builds AI agents at Justworks. Find his writing and software projects, including a tennis game, a diff viewer for reviewing code with coding agents, and a Bluetooth MIDI player.">
   <link rel="canonical" href="https://jeevanmr.com/">
   <link rel="icon" href="favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="Jeevan M R">
+  <meta property="og:description" content="Jeevan M R builds AI agents at Justworks. Writing and software projects.">
+  <meta property="og:url" content="https://jeevanmr.com/">
+  <meta property="og:image" content="https://jeevanmr.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeevan M R: writing and projects">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Jeevan M R",
+    "url": "https://jeevanmr.com/",
+    "jobTitle": "Software Engineer",
+    "worksFor": { "@type": "Organization", "name": "Justworks", "url": "https://www.justworks.com/" },
+    "sameAs": [
+      "https://github.com/jee1mr",
+      "https://www.linkedin.com/in/jee1mr/",
+      "https://x.com/jee1mr",
+      "https://www.instagram.com/jeevan.mr_/"
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
@@ -21,15 +49,15 @@
     <h2>Projects</h2>
     <ul class="project-list">
       <li>
-        <a href="https://jeevanmr.com/tennis/">Fedal Tennis</a>
+        <a href="tennis/">Fedal Tennis</a>
         <p>Play a quick tie-break or a full match as Nadal or Federer, then replay the last point frame by frame.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/diffy/">Diffy</a>
+        <a href="diffy/">Diffy</a>
         <p>Review local Git changes in a GitHub-style diff and export your inline comments as Markdown for a teammate or coding agent.</p>
       </li>
       <li>
-        <a href="https://jeevanmr.com/midi-player/">midi.player</a>
+        <a href="midi-player/">midi.player</a>
         <p>Stream MIDI from the browser to your piano over Bluetooth, with 1,276 performances built in.</p>
       </li>
       <li class="list-more"><a href="projects/">See all projects</a></li>
@@ -44,14 +72,11 @@
         <a href="https://technology.justworks.com/beyond-the-chatbot-experimenting-with-agents-to-solve-the-long-tail-of-eor-compliance-5598c8935bfb" target="_blank" rel="noopener" aria-describedby="new-tab">Beyond the Chatbot</a>
         <span class="source">Justworks Technology Blog, January 2026</span>
       </li>
-      <li>
-        <a href="https://medium.com/@jee1mr/a-day-in-the-life-of-a-consumer-310081597af2" target="_blank" rel="noopener" aria-describedby="new-tab">A Day in the Life of a Consumer</a>
-        <span class="source">Medium, 2020</span>
-      </li>
       <li class="list-more"><a href="writing/">See all writing</a></li>
     </ul>
     <h2>Socials</h2>
     <ul>
+      <li><a href="mailto:14.jeevan@gmail.com">Email</a></li>
       <li><a href="https://github.com/jee1mr" target="_blank" rel="noopener" aria-describedby="new-tab">GitHub</a></li>
       <li><a href="https://www.linkedin.com/in/jee1mr/" target="_blank" rel="noopener" aria-describedby="new-tab">LinkedIn</a></li>
       <li><a href="https://www.instagram.com/jeevan.mr_/" target="_blank" rel="noopener" aria-describedby="new-tab">Instagram</a></li>
@@ -60,8 +85,8 @@
   </main>
   <span id="new-tab" hidden>Opens in a new tab</span>
   <script>
-    // Tag absolute links so GoatCounter logs clicks on them as events
-    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+    // Tag outbound and project links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"], .project-list a').forEach(function (a) {
       a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
       a.dataset.goatcounterTitle = a.textContent.trim();
     });

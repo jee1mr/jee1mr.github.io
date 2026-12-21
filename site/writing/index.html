@@ -4,9 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Writing · Jeevan M R</title>
-  <meta name="description" content="Writing by Jeevan M R, including his Justworks Technology Blog article on experimenting with AI agents for employer-of-record compliance.">
+  <meta name="description" content="Writing by Jeevan M R on building AI agents, including a pattern for handling PII in Slack agents and a Justworks Technology Blog article on agents for employer-of-record compliance.">
   <link rel="canonical" href="https://jeevanmr.com/writing/">
   <link rel="icon" href="../favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="Writing · Jeevan M R">
+  <meta property="og:description" content="Writing by Jeevan M R on building AI agents.">
+  <meta property="og:url" content="https://jeevanmr.com/writing/">
+  <meta property="og:image" content="https://jeevanmr.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeevan M R: writing and projects">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
   <link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
@@ -34,8 +46,8 @@
   </main>
   <span id="new-tab" hidden>Opens in a new tab</span>
   <script>
-    // Tag absolute links so GoatCounter logs clicks on them as events
-    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+    // Tag outbound and project links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"], .project-list a').forEach(function (a) {
       a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
       a.dataset.goatcounterTitle = a.textContent.trim();
     });
