@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piccolo · A tiny photo viewer for the Mac</title>
+  <meta name="description" content="Piccolo is a tiny Mac app that does one job well: open a photo and show you the whole thing. Drop a folder in, flip through with the arrow keys, or hit Space for a slideshow.">
+  <link rel="canonical" href="https://jeevanmr.com/piccolo/">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="alternate" type="application/atom+xml" title="Jeevan M R" href="https://jeevanmr.com/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeevan M R">
+  <meta property="og:title" content="Piccolo · A tiny photo viewer for the Mac">
+  <meta property="og:description" content="Drop a folder into Piccolo, use the arrow keys to flip through the photos, or hit Space for a slideshow.">
+  <meta property="og:url" content="https://jeevanmr.com/piccolo/">
+  <meta property="og:image" content="https://jeevanmr.com/piccolo/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Piccolo: an illustrated piccolo next to the app's empty window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@jee1mr">
+  <link rel="stylesheet" href="../style.css?v=3">
+  <style>
+    .art { display: block; inline-size: 220px; max-inline-size: 60%; block-size: auto; margin-block: 1.5rem .25rem; }
+    .shot { display: block; inline-size: 100%; block-size: auto; margin-block: 1.25rem; border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .14); }
+    kbd { font: .85em/1 ui-monospace, "SF Mono", Menlo, monospace; padding: .1em .35em; border: 1px solid #d8d2c4; border-radius: 4px; background: #fff; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../">Home</a>
+    <a href="../writing/">Writing</a>
+    <a href="../projects/">Projects</a>
+  </nav>
+  <main>
+    <img class="art" src="piccolo.png" width="440" height="146" alt="An illustrated blackwood piccolo with silver keys">
+    <h1>Piccolo</h1>
+    <p><i>Piccolo</i> means “small” or “little” in Italian. I wanted a tiny Mac app that did one job well: open a photo and show me the whole thing.</p>
+    <p>I built it after Preview froze my old MacBook Pro so badly I had to restart it. The same photo opened fine in Chrome. I figured if my browser could open it, a little photo viewer ought to manage it too.</p>
+    <p>Drop a folder into Piccolo, use the arrow keys to flip through the photos, or hit Space for a slideshow.</p>
+    <img class="shot" src="screenshot.png" width="900" height="646" alt="Piccolo's empty window, inviting you to drop photos or a folder">
+
+    <h2>Download</h2>
+    <p><a href="https://github.com/jee1mr/Piccolo/releases/latest/download/Piccolo.zip">Download Piccolo.zip</a> for Intel and Apple silicon Macs running macOS 13 or later. Unzip it and drag Piccolo into Applications. The release build is ad-hoc signed. macOS may ask you to approve it on first launch.</p>
+
+    <h2>Browse photos</h2>
+    <ul>
+      <li>Press <kbd>⌘O</kbd> or drop files and folders into the window. Opening another selection adds it to the current list.</li>
+      <li>Press <kbd>←</kbd> or <kbd>→</kbd> to browse. Press <kbd>Space</kbd> to play or pause the three-second slideshow.</li>
+      <li>Resize the window or enter full screen to fit the entire photo. Piccolo respects image orientation.</li>
+    </ul>
+    <p>Piccolo opens common formats including JPEG, PNG, HEIC, TIFF and WebP. It uses Swift, AppKit and Image I/O, with no third-party packages.</p>
+
+    <p><a href="https://github.com/jee1mr/Piccolo" target="_blank" rel="noopener" aria-describedby="new-tab">Source code on GitHub</a></p>
+  </main>
+  <span id="new-tab" hidden>Opens in a new tab</span>
+  <script>
+    // Tag outbound and project links so GoatCounter logs clicks on them as events
+    document.querySelectorAll('a[href^="http"], .project-list a').forEach(function (a) {
+      a.dataset.goatcounterClick = 'click: ' + a.hostname + a.pathname;
+      a.dataset.goatcounterTitle = a.textContent.trim();
+    });
+  </script>
+  <script data-goatcounter="https://jeevanmr.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
